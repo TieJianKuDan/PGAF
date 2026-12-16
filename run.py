@@ -3,18 +3,20 @@ from pathlib import Path
 import sys
 
 if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    package_dir = Path(__file__).resolve().parent
+    sys.path.insert(0, str(package_dir.parent))
+    __package__ = package_dir.name
 
 import numpy as np
 
-from ours.core.config import SensorConfig
-from ours.core.fusion import resolve_device
-from ours.core.metrics import edge_mask, evaluate
-from ours.core.prior import build_prior
-from ours.experiments.config import load_experiment, save_experiment
-from ours.experiments.ablation import run_frame
-from ours.experiments.batch import run_batch
-from ours.experiments.io import find_file, load_histogram
+from .core.config import SensorConfig
+from .core.fusion import resolve_device
+from .core.metrics import edge_mask, evaluate
+from .core.prior import build_prior
+from .experiments.config import load_experiment, save_experiment
+from .experiments.ablation import run_frame
+from .experiments.batch import run_batch
+from .experiments.io import find_file, load_histogram
 
 
 CONFIG_PATH = Path(__file__).with_name("experiment.yaml")

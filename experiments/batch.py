@@ -5,8 +5,8 @@ import time
 
 import numpy as np
 
-from ours.core.config import SensorConfig
-from ours.core.metrics import edge_mask, evaluate
+from ..core.config import SensorConfig
+from ..core.metrics import edge_mask, evaluate
 from .ablation import run_frame
 from .io import frame_files, load_histogram
 

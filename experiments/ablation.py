@@ -4,9 +4,9 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import ndimage as ndi
 
-from ours.core.depth import bins_to_depth, depth_from_hist
-from ours.core.fusion import fuse
-from ours.core.preprocessing import coates_correction, signal_counts
+from ..core.depth import bins_to_depth, depth_from_hist
+from ..core.fusion import fuse
+from ..core.preprocessing import coates_correction, signal_counts
 
 
 @dataclass(frozen=True)
