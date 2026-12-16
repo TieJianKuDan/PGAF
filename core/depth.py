@@ -62,8 +62,9 @@ def remove_outliers(depth: np.ndarray, threshold: float = 0.5) -> np.ndarray:
     return np.where(np.abs(depth - median) > threshold, median, depth).astype(np.float32)
 
 
-def depth_from_hist(hist, sensor, config):
-    smoothed = matched_filter(hist, sensor.sigma_bins)
+def depth_from_hist(hist, sensor, config, *, filter_sigma=None):
+    sigma = config.filter_sigma_bins if filter_sigma is None else filter_sigma
+    smoothed = matched_filter(hist, sigma)
     if config.peak_method == "centroid":
         peak = peak_centroid(smoothed, config.peak_radius)
     elif config.peak_method == "gauss":

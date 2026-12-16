@@ -21,7 +21,7 @@ def completed_frames(path):
         return {row["frame"] for row in csv.DictReader(f) if row.get("frame")}
 
 
-def run_batch(root, output, levels, config, get_prior, *, sigma_mode="legacy",
+def run_batch(root, output, levels, config, get_prior, *,
               worker=0, workers=1, fail_fast=False):
     if workers < 1 or not 0 <= worker < workers:
         raise ValueError("Require 0 <= worker < workers")
@@ -41,7 +41,7 @@ def run_batch(root, output, levels, config, get_prior, *, sigma_mode="legacy",
         start = time.monotonic()
         try:
             hist_path, cfg_path, gt_path = frame_files(frame)
-            sensor = SensorConfig.from_yaml(cfg_path, sigma_mode=sigma_mode)
+            sensor = SensorConfig.from_yaml(cfg_path)
             gt = np.load(gt_path).astype(np.float32)
             predictions = run_frame(load_histogram(hist_path), sensor, config, missing, get_prior)
             edges = edge_mask(gt)

@@ -34,9 +34,9 @@ def _load_dav2(source_dir: str, checkpoint: str, encoder: str, device: str):
     return model.to(device).eval()
 
 
-def calibrate_prior(relative, hist):
+def calibrate_prior(relative, hist, pulse_sigma_bins, filter_sigma_scale):
     """Fit the historical quadratic mapping using rough histogram peaks."""
-    rough = peak_centroid(matched_filter(hist, 5.0)).reshape(-1).astype(np.float64)
+    rough = peak_centroid(matched_filter(hist, pulse_sigma_bins * filter_sigma_scale)).reshape(-1).astype(np.float64)
     x = -np.asarray(relative, dtype=np.float64).reshape(-1)
     x = (x - x.mean()) / max(float(x.std()), 1e-6)
     coef = np.linalg.lstsq(np.stack((x * x, x, np.ones_like(x)), axis=1), rough, rcond=None)[0]
@@ -44,7 +44,7 @@ def calibrate_prior(relative, hist):
     return np.clip(prior, 0, hist.shape[2] - 1).reshape(hist.shape[:2]).astype(np.float32)
 
 
-def build_prior(hist, *, source_dir, checkpoint, encoder="vitl", device="cpu",
+def build_prior(hist, *, pulse_sigma_bins, filter_sigma_scale, source_dir, checkpoint, encoder="vitl", device="cpu",
                 input_size=256, cache_dir=None, backend="dav2"):
     import torch
     source_dir, checkpoint = Path(source_dir).resolve(), Path(checkpoint).resolve()
@@ -52,8 +52,8 @@ def build_prior(hist, *, source_dir, checkpoint, encoder="vitl", device="cpu",
     if cache_dir is not None:
         digest = hashlib.sha256()
         digest.update(np.ascontiguousarray(hist).view(np.uint8))
-        digest.update(str((source_dir, checkpoint, checkpoint.stat().st_mtime_ns,
-                           backend, encoder, input_size, "quadratic-v1")).encode())
+        digest.update(str((hist.shape, source_dir, checkpoint, checkpoint.stat().st_mtime_ns,
+                           backend, encoder, input_size, pulse_sigma_bins, filter_sigma_scale, "quadratic-v3")).encode())
         cache = Path(cache_dir) / (digest.hexdigest() + ".npy")
         if cache.is_file():
             return np.load(cache).astype(np.float32)
@@ -71,7 +71,7 @@ def build_prior(hist, *, source_dir, checkpoint, encoder="vitl", device="cpu",
             relative = predictor.infer_image(reflectance_image(hist))
     else:
         raise ValueError(f"Unknown prior backend: {backend}")
-    prior = calibrate_prior(relative, hist)
+    prior = calibrate_prior(relative, hist, pulse_sigma_bins, filter_sigma_scale)
     if cache is not None:
         cache.parent.mkdir(parents=True, exist_ok=True)
         np.save(cache, prior)

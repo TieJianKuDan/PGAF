@@ -25,17 +25,19 @@ def main():
     data = cfg.data
     device = str(resolve_device(cfg.fusion.device))
 
-    def get_prior(hist):
+    def get_prior(hist, sensor):
         if cfg.mode == "single" and data.prior is not None:
             return np.load(data.prior).astype(np.float32)
-        return build_prior(hist, source_dir=cfg.prior.source, checkpoint=cfg.prior.checkpoint,
+        return build_prior(hist, pulse_sigma_bins=sensor.pulse_sigma_bins,
+                           filter_sigma_scale=cfg.prior.filter_sigma_scale,
+                           source_dir=cfg.prior.source, checkpoint=cfg.prior.checkpoint,
                            encoder=cfg.prior.encoder, device=device, input_size=cfg.prior.input_size,
                            cache_dir=cfg.prior.cache_dir, backend=cfg.prior.backend)
 
     save_experiment(cfg, data.output_dir)
     if cfg.mode == "batch":
         failures = run_batch(data.batch_root, data.output_dir, cfg.levels, cfg.fusion, get_prior,
-                             sigma_mode=cfg.sigma_mode, worker=cfg.batch.worker,
+                             worker=cfg.batch.worker,
                              workers=cfg.batch.workers, fail_fast=cfg.batch.fail_fast)
         if failures:
             raise SystemExit(1)
@@ -45,7 +47,7 @@ def main():
     hist_path = data.histogram or find_file(folder, ("histogram_*.npz", "histogram_*.npy"))
     sensor_path = data.sensor_config or find_file(folder, ("config_*.yaml", "config_*.yml"))
     gt_path = data.ground_truth or (find_file(folder, ("depth_*.npy",), required=False) if folder else None)
-    sensor = SensorConfig.from_yaml(sensor_path, sigma_mode=cfg.sigma_mode)
+    sensor = SensorConfig.from_yaml(sensor_path)
     gt = np.load(gt_path) if gt_path else None
     edges = edge_mask(gt) if gt is not None else None
     results = run_frame(load_histogram(hist_path), sensor, cfg.fusion, cfg.levels, get_prior)

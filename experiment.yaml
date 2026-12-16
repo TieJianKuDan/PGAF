@@ -2,12 +2,11 @@
 mode: single  # single or batch
 # levels: [L0, L1, L2, L3, L4, L5, L6]
 levels: [L6]
-sigma_mode: legacy  # legacy or tdc
 
 data:
   single_dir: 'D:\Projects\lidar\expriment\output\lux5000\f0000'
   batch_root: 'D:\Projects\lidar\expriment\output\lux5000'
-  output_dir: 'D:\Projects\lidar\baseline\ours\results\lux5000_f0000'
+  output_dir: 'D:\Projects\lidar\baseline\ours\results\lux5000_f0000_pulse_filter_2'
   # Optional overrides for single mode. Null discovers files in single_dir.
   histogram: null
   sensor_config: null
@@ -16,6 +15,7 @@ data:
 
 fusion:
   device: auto  # auto, cpu, cuda, or cuda:0
+  filter_sigma_bins: 6.73  # Smoothing kernel width after fusion in bins
   radius: 6
   sigma_w: 16.0
   rho_floor: 0.3
@@ -35,6 +35,7 @@ prior:
   checkpoint: 'mono/Depth-Anything-V2/checkpoints/depth_anything_v2_vitl.pth'
   encoder: vitl
   input_size: 256
+  filter_sigma_scale: 2.0  # Prior calibration filter width relative to the laser pulse sigma
   cache_dir: null
 
 batch:

@@ -38,14 +38,14 @@ def run_frame(hist, sensor, config, levels, get_prior):
     if unknown:
         raise ValueError(f"Unknown levels: {sorted(unknown)}")
     need_prior = bool(set(levels) & {"prior", "L4", "L5", "L6"})
-    prior = get_prior(hist) if need_prior else None
+    prior = get_prior(hist, sensor) if need_prior else None
     if prior is not None and prior.shape != hist.shape[:2]:
         raise ValueError("Prior shape does not match histogram")
     if prior is not None:
         # Match the historical pipeline for every level that uses a prior.
         prior = ndi.median_filter(prior, size=3)
     corrected = coates_correction(hist, sensor.trials)
-    strength = signal_counts(hist, sensor.sigma_bins, config.signal_factor,
+    strength = signal_counts(hist, sensor.effective_sigma_bins, config.signal_factor,
                              config.background_percentile)
     results = {}
     for level in levels:
@@ -53,9 +53,9 @@ def run_frame(hist, sensor, config, levels, get_prior):
             results[level] = bins_to_depth(prior, sensor.bins, sensor.depth_min,
                                            sensor.depth_max, config.depth_mode)
         elif level == "L0":
-            results[level] = depth_from_hist(corrected, sensor, config)
+            results[level] = depth_from_hist(corrected, sensor, config, filter_sigma=sensor.effective_sigma_bins)
         elif level == "L0_raw":
-            results[level] = depth_from_hist(hist, sensor, config)
+            results[level] = depth_from_hist(hist, sensor, config, filter_sigma=sensor.effective_sigma_bins)
         else:
             fused, _ = fuse(corrected, prior, strength, LEVELS[level], config)
             results[level] = depth_from_hist(fused, sensor, config)
