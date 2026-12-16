@@ -1,0 +1,37 @@
+mode: single
+levels:
+- L6
+sigma_mode: legacy
+data:
+  single_dir: D:\Projects\lidar\expriment\output\lux5000\f0000
+  batch_root: D:\Projects\lidar\expriment\output\lux5000
+  output_dir: D:\Projects\lidar\baseline\ours\results\lux5000_f0000
+  histogram: null
+  sensor_config: null
+  ground_truth: null
+  prior: null
+fusion:
+  radius: 6
+  sigma_w: 16.0
+  rho_floor: 0.3
+  search_w: 5
+  n0: 50.0
+  signal_factor: 4.0
+  background_percentile: 20.0
+  peak_radius: 2
+  peak_method: centroid
+  outlier_threshold: 0.5
+  depth_mode: legacy
+  device: auto
+  use_strength: true
+prior:
+  backend: dav2
+  source: D:\Projects\lidar\baseline\ours\mono\Depth-Anything-V2
+  checkpoint: D:\Projects\lidar\baseline\ours\mono\Depth-Anything-V2\checkpoints\depth_anything_v2_vitl.pth
+  encoder: vitl
+  input_size: 256
+  cache_dir: null
+batch:
+  worker: 0
+  workers: 1
+  fail_fast: false

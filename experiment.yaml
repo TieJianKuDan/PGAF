@@ -1,0 +1,43 @@
+# Edit this file, then run run.py in your IDE.
+mode: single  # single or batch
+# levels: [L0, L1, L2, L3, L4, L5, L6]
+levels: [L6]
+sigma_mode: legacy  # legacy or tdc
+
+data:
+  single_dir: 'D:\Projects\lidar\expriment\output\lux5000\f0000'
+  batch_root: 'D:\Projects\lidar\expriment\output\lux5000'
+  output_dir: 'D:\Projects\lidar\baseline\ours\results\lux5000_f0000'
+  # Optional overrides for single mode. Null discovers files in single_dir.
+  histogram: null
+  sensor_config: null
+  ground_truth: null
+  prior: null  # Optional precomputed prior in bin coordinates
+
+fusion:
+  device: auto  # auto, cpu, cuda, or cuda:0
+  radius: 6
+  sigma_w: 16.0
+  rho_floor: 0.3
+  search_w: 5
+  n0: 50.0
+  signal_factor: 4.0
+  background_percentile: 20.0
+  peak_radius: 2
+  peak_method: centroid  # centroid or gauss
+  outlier_threshold: 0.5
+  depth_mode: legacy  # legacy or center
+  use_strength: true
+
+prior:
+  backend: dav2  # dav2 or zip
+  source: 'mono/Depth-Anything-V2'
+  checkpoint: 'mono/Depth-Anything-V2/checkpoints/depth_anything_v2_vitl.pth'
+  encoder: vitl
+  input_size: 256
+  cache_dir: null
+
+batch:
+  worker: 0
+  workers: 1
+  fail_fast: false
